@@ -40,6 +40,7 @@ A ordem resumida, para uma VM já preparada pelo [runbook subir-vm-oci](../runbo
 
 ## Changelog
 
+- **2026-12-01 (3):** primeira subida do banco na `vm-dev`, com os arquivos em `/opt/dolomiti/compose/banco`. O banco foi criado do zero, como esperado, e ficou *healthy* em ~7 min. O archive log e o *force logging* foram ligados na criação, sem `ORA-`. Ocupação: 3,9 GB em `/opt/oracle/oradata`, 26 GB livres no `/` e 2,6 GiB de memória usados na VM.
 - **2026-12-01 (2):** `ENABLE_ARCHIVELOG` conferido nos scripts da imagem `23.26.3.0`. Ele funciona e já é o padrão da imagem, assim como `ENABLE_FORCE_LOGGING`. Só vale na criação do banco e não define o destino dos archives. O `pos-instalacao.sql` passou a mostrar o destino, e a pendência do archive log virou "destino e limpeza".
 - **2026-12-01:** imagens confirmadas para `arm64` na `vm-dev`, sem login no registro. Digests do pull: `database/free:23.26.3.0` `sha256:f988b0c04c4c386cd306a2a914c0d7a9702d83acc31b064a28ad8eb6278a8fba` e `database/ords:26.3.1` `sha256:42276611be6b7ebb0a5fdc33b3fca027334745c982bef8dffc80539edc6c8129`. Se um pull futuro trouxer outro digest com a mesma tag, a Oracle republicou a imagem.
 - **2026-11-24:** criado. Imagens `database/free:23.26.3.0` e `database/ords:26.3.1`, as mesmas do uc-local-apex-dev (branch `26-4`, commit `22d7c7c`, de 2026-11-22).
