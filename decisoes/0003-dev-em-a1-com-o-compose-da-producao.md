@@ -3,7 +3,7 @@
 - **Status:** Aceita
 - **Data:** 2026-11-05
 - **Quem decidiu:** Tiago
-- **Revisar em:** primeiro `docker pull` na VM (se as imagens `arm64` não existirem), falta de capacidade A1 em São Paulo, ou recolhimento da instância por ociosidade
+- **Revisar em:** se a VM A1 tiver de ser recriada e faltar capacidade A1 em São Paulo, ou se a instância for recolhida por ociosidade. As imagens `arm64` foram confirmadas em 2026-12-01
 
 ## Contexto
 
@@ -33,7 +33,7 @@ As únicas diferenças devem ser as intencionais: jobs desligados, sem ACL de SM
 
 - **ARM no dev e x86 na produção:** os relatórios do JRI, principalmente as fontes, precisam de teste final em x86.
 - **O dev não mede desempenho:** a A1 tem 2 núcleos inteiros e roda banco e aplicação juntos. O teste de carga é feito nas VMs de produção.
-- **Imagens `arm64` não confirmadas:** o registro da Oracle exige login, e só o primeiro `docker pull` responde.
+- **Imagens `arm64`:** eram a maior incerteza. Foram confirmadas em 2026-12-01: as duas imagens do compose baixaram como `linux/arm64` na `vm-dev`, sem login ([compose](../compose/README.md)).
 - **Capacidade e recolhimento:** a A1 pode faltar em São Paulo (um único availability domain), e, enquanto a conta for Free Tier, a Oracle pode recolher instância Always Free ociosa; na conta paga, não ([lição](../licoes/2026-09-16-conta-oci-paga-e-franquia-a1.md)). O ambiente precisa ser reproduzível.
 - **Dados reais:** se o dev receber uma cópia do TF, mascarar os dados ou manter a VM sem acesso público.
 

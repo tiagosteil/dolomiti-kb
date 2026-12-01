@@ -32,7 +32,7 @@ A ordem resumida. O passo a passo com conferência vai para o runbook de subida 
 
 ## Pendências
 
-- **Imagens `arm64`:** não confirmadas. O primeiro `docker pull` na VM A1 responde.
+- **Disco do dev:** o boot de 50 GB da `vm-dev` ficou com 30 GB livres depois do pull das duas imagens. Com o archive log ligado, acompanhar o espaço desde a primeira subida. A franquia grátis permite aumentar o boot volume até 200 GB no total da conta.
 - **`ENABLE_ARCHIVELOG`:** conferir na documentação da imagem `database/free`. Se não funcionar, ligar o archive log por SQL, com o banco montado.
 - **Versão do APEX:** baixar o zip uma vez, anotar a versão e guardar uma cópia no Object Storage, para reinstalar sempre a mesma.
 - **Retenção da auditoria:** 7 dias serve ao dev; definir a da produção.
@@ -40,4 +40,5 @@ A ordem resumida. O passo a passo com conferência vai para o runbook de subida 
 
 ## Changelog
 
+- **2026-12-01:** imagens confirmadas para `arm64` na `vm-dev`, sem login no registro. Digests do pull: `database/free:23.26.3.0` `sha256:f988b0c04c4c386cd306a2a914c0d7a9702d83acc31b064a28ad8eb6278a8fba` e `database/ords:26.3.1` `sha256:42276611be6b7ebb0a5fdc33b3fca027334745c982bef8dffc80539edc6c8129`. Se um pull futuro trouxer outro digest com a mesma tag, a Oracle republicou a imagem.
 - **2026-11-24:** criado. Imagens `database/free:23.26.3.0` e `database/ords:26.3.1`, as mesmas do uc-local-apex-dev (branch `26-4`, commit `22d7c7c`, de 2026-11-22).

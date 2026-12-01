@@ -283,7 +283,7 @@ A VM A1 Always Free (2 OCPU / 12 GB) substitui a VM de R$ 70/mês por **R$ 0**.
 
 As diferenças em relação à produção devem ser só as intencionais: jobs desligados, sem ACL de SMTP, integrações apontando para a homologação dos bancos e acesso restrito ou dados mascarados ([importação](migracao-oci-importacao-tf.md)).
 
-- **Imagens ARM:** o Oracle Free existe para Linux ARM, mas não consegui confirmar as imagens `arm64` do contêiner, porque o registro exige login. O primeiro `docker pull` na VM responde. O teste de capacidade em São Paulo acontece na mesma hora.
+- **Imagens ARM:** ✅ confirmadas em 2026-12-01. `database/free:23.26.3.0` e `database/ords:26.3.1` baixaram como `linux/arm64` na `vm-dev`, sem login no registro. A A1 de 2 OCPU / 12 GB também foi criada em São Paulo sem falta de capacidade.
 - **Plano B:** E4.Flex de 1 OCPU / 6 GB ligada só em horário de trabalho. A cobrança [pausa com a instância parada](https://docs.oracle.com/en-us/iaas/Content/Compute/Tasks/resource-billing-stopped-instances.htm), e 220 h/mês custam ~R$ 39. Parar pelo console, porque desligar pelo sistema operacional não pausa a cobrança.
 - **Diferença de arquitetura:** com dev em ARM e produção em x86, os relatórios do JRI precisam de teste final em x86, principalmente fontes. O dev também não serve para medir desempenho: a A1 tem 2 núcleos inteiros e roda banco e aplicação na mesma VM. O teste de carga é feito nas VMs de produção, antes da virada.
 - **Dados reais:** o projeto avisa "Do not use this environment for production data". Se o dev receber uma cópia do TF, mascarar os dados ou manter a VM sem acesso público, só por Bastion ou VPN.
@@ -307,7 +307,7 @@ Escolhas (2026-11-10):
 | 5 | Nas security lists da `vcn-dev` (a padrão, da subnet pública, e a da privada), apagar as regras de entrada de portas, como a 22. Ficam só ICMP e a saída | ✅ 2026-12-01: nas duas listas, a entrada só tem ICMP, e a saída é *All protocols* para `0.0.0.0/0` |
 | 6 | Antes, conferir que a conta não tem outras instâncias nem volumes que somem à franquia grátis, porque a conta existe desde 2019 ([ADR 0012](decisoes/0012-conta-oci-existente-do-tiago.md)). VM `vm-dev`: A1.Flex com 2 OCPU e 12 GB, Ubuntu 24.04, subnet pública com IPv4 público, NSG `nsg-vm-dev`, chave SSH ed25519 e boot de 50 GB | ✅ 2026-12-01. Antes, a franquia foi conferida: nenhuma instância nem volume na conta. Imagem `Canonical-Ubuntu-24.04-aarch64-2026.11.05-0`; *Authorization header* (metadados só com cabeçalho) ligado. A chave do Tiago (`~/.ssh/dolomiti`, ed25519) foi criada em 2026-11-24 |
 | 7 | Testar `ssh ubuntu@<IP público>` | ✅ 2026-12-01, pelo Termius e com a chave `~/.ssh/dolomiti`. A VM responde `aarch64`, Ubuntu 24.04.5 LTS, 2 CPUs, 11 GiB de memória, 48 GB no `/` e fuso UTC |
-| 8 | Instalar o Docker e baixar as imagens do Oracle Free e do ORDS para ARM, o que confirma se as imagens `arm64` existem | ⏸️ 2026-12-01: sistema atualizado com `full-upgrade` e reiniciado. Docker Engine 29.10.1 (`arm64`) e Compose v5.8.1 instalados pelo repositório oficial; `hello-world` OK. Falta o pull das imagens |
+| 8 | Instalar o Docker e baixar as imagens do Oracle Free e do ORDS para ARM, o que confirma se as imagens `arm64` existem | ✅ 2026-12-01: sistema atualizado com `full-upgrade` e reiniciado. Docker Engine 29.10.1 (`arm64`) e Compose v5.8.1 instalados pelo repositório oficial. As duas imagens do [compose](compose/README.md) baixaram como `linux/arm64`, sem login. Depois do pull, o `/` ficou com 18 GB usados e 30 GB livres |
 
 Os passos são feitos um por vez, conferindo o resultado antes do próximo.
 
@@ -510,7 +510,7 @@ Antes da virada:
 
 OCI:
 
-- [ ] Confirmar imagens `arm64` e capacidade A1 em São Paulo.
+- [x] Confirmar imagens `arm64` e capacidade A1 em São Paulo (2026-12-01, §6).
 - [x] ADB `DEVDOLOMITI`: encerrado em 2026-11-10, depois de salvar os dois pacotes de autenticação em `app/desenv/`. O dump do teste no Object Storage também foi apagado.
 - Para a VM de desenvolvimento A1, **o upgrade da conta não é necessário**, mas foi antecipado para antes da VM em 2026-11-24 (§6, [lição](licoes/2026-09-16-conta-oci-paga-e-franquia-a1.md)). A [documentação do Free Tier](https://docs.oracle.com/iaas/Content/FreeTier/freetier.htm) diz que, depois do trial, dá para criar e apagar recursos Always Free, e que eles continuam disponíveis depois do upgrade. Se der *out of host capacity*, tentar de novo mais tarde: São Paulo tem um único availability domain, então a dica de trocar de AD não se aplica.
 
@@ -558,7 +558,7 @@ Consultadas de 2026-11-03 a 2026-11-05.
 
 ## Changelog
 
-- **2026-12-01:** orçamento `orcamento-mensal` criado (R$ 400/mês, alertas em R$ 10, 75% e previsão de 100%), o que fecha o passo 3 da montagem. NSG `nsg-vm-dev` criado com a regra 22 do escritório (passo 4). As security lists da `vcn-dev` ficaram só com ICMP na entrada (passo 5). O passo 6 ganhou uma conferência da franquia antes de criar a VM. VM `vm-dev` criada e *Running* (passo 6), sem *out of host capacity*, e SSH testado (passo 7).
+- **2026-12-01:** orçamento `orcamento-mensal` criado (R$ 400/mês, alertas em R$ 10, 75% e previsão de 100%), o que fecha o passo 3 da montagem. NSG `nsg-vm-dev` criado com a regra 22 do escritório (passo 4). As security lists da `vcn-dev` ficaram só com ICMP na entrada (passo 5). O passo 6 ganhou uma conferência da franquia antes de criar a VM. VM `vm-dev` criada e *Running* (passo 6), sem *out of host capacity*, e SSH testado (passo 7). Docker instalado, e as imagens do Oracle Free e do ORDS existem para `arm64` (passo 8). A montagem da VM de dev está concluída.
 - **2026-11-28:** upgrade da conta para Pay As You Go aprovado (*individual account*), com o cartão virtual da empresa. A lição do cartão foi ajustada.
 - **2026-11-27:** upgrade da conta pedido (passo 3), com o cartão virtual da empresa; *upgrade in progress* até o e-mail da Oracle. A conta da Dolomiti é a que o Tiago já tinha, com os dados de cobrança dele ([ADR 0012](decisoes/0012-conta-oci-existente-do-tiago.md), proposta).
 - **2026-11-24 (2):** compose do dev e da produção em [compose/](compose/README.md); tetos de datafile no `pos-instalacao.sql` ([lição](licoes/2026-11-24-free-pdb-nao-abre-acima-de-12-gb.md)).
