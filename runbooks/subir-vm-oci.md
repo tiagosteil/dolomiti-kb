@@ -188,7 +188,7 @@ df -h / | tail -1
 | `docker: permission denied` | A sessão é anterior ao `usermod` | Sair e conectar de novo |
 | `no matching manifest for linux/arm64/v8` | A tag não tem versão para ARM | Não forçar a plataforma; decidir o plano B do ADR 0003 |
 | `unauthorized` no pull | O registro passou a pedir login | `docker login container-registry.oracle.com` com o token da conta Oracle, digitado no prompt e nunca salvo em arquivo da KB |
-| Disco enchendo | Imagens, archive log e auditoria | Aumentar o boot volume pelo console. Na A1, a franquia vai até 200 GB no total da conta |
+| Disco enchendo | Imagens, archive log e auditoria | Aumentar o boot volume pelo console. A franquia de disco é de 200 GB no total da conta, dividida com a produção |
 
 ## Histórico de ajustes
 

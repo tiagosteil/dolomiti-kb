@@ -32,7 +32,7 @@ A ordem resumida, para uma VM já preparada pelo [runbook subir-vm-oci](../runbo
 
 ## Pendências
 
-- **Disco do dev:** o boot de 50 GB da `vm-dev` ficou com 30 GB livres depois do pull das duas imagens. Com o archive log ligado, acompanhar o espaço desde a primeira subida. A franquia grátis permite aumentar o boot volume até 200 GB no total da conta.
+- **Disco do dev:** o boot de 50 GB da `vm-dev` ficou com 30 GB livres depois do pull das duas imagens. Com o archive log ligado, acompanhar o espaço desde a primeira subida. A franquia grátis de disco é de 200 GB no total da conta, dividida com os discos da produção. O que o dev usar a mais deixa de ser grátis para a produção.
 - **Destino e limpeza dos archives:** na primeira subida, conferir onde os archives ficam, pela saída do `pos-instalacao.sql`. Se ficarem fora de `/opt/oracle/oradata`, apontar a área de recuperação (`db_recovery_file_dest`) para dentro do volume, com teto de tamanho, antes de instalar o APEX. Sem backup que apague os archives, a área enche e o banco para com `ORA-00257`. A limpeza entra junto com o backup.
 - **Versão do APEX:** baixar o zip uma vez, anotar a versão e guardar uma cópia no Object Storage, para reinstalar sempre a mesma.
 - **Retenção da auditoria:** 7 dias serve ao dev; definir a da produção.
