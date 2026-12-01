@@ -49,6 +49,7 @@ ADRs em [decisoes/](decisoes/): o porquê de cada escolha, o que foi recusado e 
 
 ## Runbooks e lições
 - [runbooks/](runbooks/) — procedimentos repetíveis:
+  - [subir-vm-oci.md](runbooks/subir-vm-oci.md) — VM Ubuntu com Docker na OCI, da rede ao pull das imagens do compose; executado na `vm-dev`, com notas para a produção
   - [trocar-certificado-sicoob.md](runbooks/trocar-certificado-sicoob.md) — troca do PFX do Sicoob no suez, enquanto a produção estiver na Locaweb
 - [licoes/_indice.md](licoes/_indice.md) — regras aprendidas na operação, carregadas em toda sessão do Claude Code.
 

@@ -13,7 +13,7 @@ No dev, as duas pastas sobem na mesma VM, e todos os IPs do `.env` são o IP pri
 
 ## Primeira subida
 
-A ordem resumida. O passo a passo com conferência vai para o runbook de subida da VM.
+A ordem resumida, para uma VM já preparada pelo [runbook subir-vm-oci](../runbooks/subir-vm-oci.md), com Docker e imagens. O passo a passo com conferência entra naquele runbook na primeira execução no dev.
 
 1. Na VM: criar `/opt/oracle/oradata` com dono `54321:54321`, o usuário `oracle` das imagens, e `/opt/dolomiti/ords/config` e `/opt/dolomiti/apex/images`.
 2. Em cada pasta, copiar `.env.example` para `.env`, preencher e rodar `chmod 600 .env`.

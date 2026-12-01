@@ -309,7 +309,7 @@ Escolhas (2026-11-10):
 | 7 | Testar `ssh ubuntu@<IP público>` | ✅ 2026-12-01, pelo Termius e com a chave `~/.ssh/dolomiti`. A VM responde `aarch64`, Ubuntu 24.04.5 LTS, 2 CPUs, 11 GiB de memória, 48 GB no `/` e fuso UTC |
 | 8 | Instalar o Docker e baixar as imagens do Oracle Free e do ORDS para ARM, o que confirma se as imagens `arm64` existem | ✅ 2026-12-01: sistema atualizado com `full-upgrade` e reiniciado. Docker Engine 29.10.1 (`arm64`) e Compose v5.8.1 instalados pelo repositório oficial. As duas imagens do [compose](compose/README.md) baixaram como `linux/arm64`, sem login. Depois do pull, o `/` ficou com 18 GB usados e 30 GB livres |
 
-Os passos são feitos um por vez, conferindo o resultado antes do próximo.
+Os passos são feitos um por vez, conferindo o resultado antes do próximo. O procedimento repetível, com as notas para a produção, está no [runbook subir-vm-oci](runbooks/subir-vm-oci.md).
 
 ---
 
