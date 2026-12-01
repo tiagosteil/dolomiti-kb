@@ -23,10 +23,12 @@ Um passo por vez: conferir o resultado antes de seguir. IPs públicos, de pessoa
 1. **VCN** pelo assistente *Create VCN with Internet Connectivity*, que cria as subnets pública e privada, os gateways e as rotas.
    - Dev: `vcn-dev`, `10.1.0.0/16`, no `dolomiti-dev`. A subnet pública ficou com `10.1.1.0/24`.
    - **Produção:** `10.0.0.0/16` no `dolomiti-prod`. Anotar o CIDR de cada subnet, porque ele vai para o `.env` do compose e para as regras.
-2. **NSG `nsg-<vm>`** na VCN, em *Security* → *Network security groups*. Criar uma regra de entrada por lugar, com estes valores:
+2. **NSG `nsg-<vm>`** na VCN, na aba *Security*, lista *Network security groups*. A console nova não tem mais o menu *Resources* na lateral. Criar uma regra de entrada por lugar em *Security rules* → *Add rules*, com estes valores:
    - *Stateless* desmarcado;
    - CIDR `<IP>/32`, TCP, *Source port range* vazio e destino `22`;
-   - descrição dizendo de quem e de onde, como `SSH Tiago - escritorio`.
+   - descrição dizendo de onde e, se o lugar for de uma pessoa só, de quem: `SSH escritorio`, `SSH casa do Tiago`.
+
+   O IP vem de `curl -4 ifconfig.me`, rodado no lugar. Se o IP de um lugar mudar, editar a regra dele, não criar outra.
 
    Não criar regra de saída: a saída vem da security list.
    - **Produção:** as demais regras da tabela do [ADR 0011](../decisoes/0011-nsg-por-vm-e-security-list-fechada.md), com origem em outro NSG sempre que a origem for a outra VM. A VM banco não recebe a 22 da internet.
@@ -231,5 +233,6 @@ Próximo trecho, a escrever na execução: instalar o APEX e subir o ORDS (itens
 
 ## Histórico de ajustes
 
+- 2026-12-01 (3): o caminho do NSG na console nova ficou mais claro, porque a lista fica dentro da aba *Security* da VCN. Entraram a regra de um segundo lugar (a casa do Tiago) e a orientação de editar a regra quando o IP mudar.
 - 2026-12-01 (2): entrou a seção 9, primeira subida do banco, executada na `vm-dev`. A FRA foi criada à mão e depois levada para o `pos-instalacao.sql`.
 - 2026-12-01: runbook criado a partir da montagem da `vm-dev` ([análise, §6](../analise-producao-oci-vm-docker.md#montagem-da-vm-de-desenvolvimento-andamento)). Entraram as descobertas desta execução: a conferência da franquia pelo Resource Explorer, o ▸ para ajustar OCPU e memória, a imagem cujo build não mostra a arquitetura, a chave apagada da área de transferência pelos prints, a descrição do orçamento sem acento e a confirmação das imagens `arm64`. A seção 6 vem da ExpertBase e ainda não foi executada na Dolomiti.
