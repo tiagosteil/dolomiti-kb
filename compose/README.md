@@ -17,8 +17,8 @@ A ordem resumida, para uma VM já preparada pelo [runbook subir-vm-oci](../runbo
 
 1. Na VM: criar `/opt/oracle/oradata` com dono `54321:54321`, o usuário `oracle` das imagens, e `/opt/dolomiti/ords/config` e `/opt/dolomiti/apex/images`.
 2. Em cada pasta, copiar `.env.example` para `.env`, preencher e rodar `chmod 600 .env`.
-3. Subir o banco (`docker compose up -d` em `banco/`) e esperar o *healthy*. A primeira criação leva alguns minutos.
-4. Rodar o [`pos-instalacao.sql`](banco/pos-instalacao.sql) e conferir as saídas: `ARCHIVELOG`, hora de Brasília, `AL32UTF8` e tetos.
+3. Subir o banco (`docker compose up -d` em `banco/`) e esperar o *healthy*. A imagem já traz um banco pronto em `/opt/oracle/oradata`, mas o volume vazio da VM o esconde, e o `createDB.sh` cria um banco novo. Por isso a primeira subida leva alguns minutos, e as variáveis de criação, como `ENABLE_ARCHIVELOG`, só valem nela.
+4. Rodar o [`pos-instalacao.sql`](banco/pos-instalacao.sql) e conferir as saídas: `ARCHIVELOG`, destino dos archives dentro do volume, hora de Brasília, `AL32UTF8` e tetos.
 5. Instalar o APEX dentro do contêiner do banco, com `apexins.sql TBS_APEX TBS_APEX TEMP /i/`, e copiar a pasta `images/` do zip para `/opt/dolomiti/apex/images`.
 6. Subir a aplicação (`docker compose up -d` em `aplicacao/`). Na primeira vez, a imagem instala o ORDS no banco.
 7. Configurar o ORDS e reiniciar o contêiner:
@@ -33,12 +33,13 @@ A ordem resumida, para uma VM já preparada pelo [runbook subir-vm-oci](../runbo
 ## Pendências
 
 - **Disco do dev:** o boot de 50 GB da `vm-dev` ficou com 30 GB livres depois do pull das duas imagens. Com o archive log ligado, acompanhar o espaço desde a primeira subida. A franquia grátis permite aumentar o boot volume até 200 GB no total da conta.
-- **`ENABLE_ARCHIVELOG`:** conferir na documentação da imagem `database/free`. Se não funcionar, ligar o archive log por SQL, com o banco montado.
+- **Destino e limpeza dos archives:** na primeira subida, conferir onde os archives ficam, pela saída do `pos-instalacao.sql`. Se ficarem fora de `/opt/oracle/oradata`, apontar a área de recuperação (`db_recovery_file_dest`) para dentro do volume, com teto de tamanho, antes de instalar o APEX. Sem backup que apague os archives, a área enche e o banco para com `ORA-00257`. A limpeza entra junto com o backup.
 - **Versão do APEX:** baixar o zip uma vez, anotar a versão e guardar uma cópia no Object Storage, para reinstalar sempre a mesma.
 - **Retenção da auditoria:** 7 dias serve ao dev; definir a da produção.
 - **Fora deste compose, por ora:** backup (RMAN, Data Pump, Object Storage), configuração do nginx e o JRI.
 
 ## Changelog
 
+- **2026-12-01 (2):** `ENABLE_ARCHIVELOG` conferido nos scripts da imagem `23.26.3.0`. Ele funciona e já é o padrão da imagem, assim como `ENABLE_FORCE_LOGGING`. Só vale na criação do banco e não define o destino dos archives. O `pos-instalacao.sql` passou a mostrar o destino, e a pendência do archive log virou "destino e limpeza".
 - **2026-12-01:** imagens confirmadas para `arm64` na `vm-dev`, sem login no registro. Digests do pull: `database/free:23.26.3.0` `sha256:f988b0c04c4c386cd306a2a914c0d7a9702d83acc31b064a28ad8eb6278a8fba` e `database/ords:26.3.1` `sha256:42276611be6b7ebb0a5fdc33b3fca027334745c982bef8dffc80539edc6c8129`. Se um pull futuro trouxer outro digest com a mesma tag, a Oracle republicou a imagem.
 - **2026-11-24:** criado. Imagens `database/free:23.26.3.0` e `database/ords:26.3.1`, as mesmas do uc-local-apex-dev (branch `26-4`, commit `22d7c7c`, de 2026-11-22).

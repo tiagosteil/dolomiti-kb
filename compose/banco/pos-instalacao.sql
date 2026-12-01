@@ -13,8 +13,21 @@ set serveroutput on size unlimited
 set linesize 200
 
 -- 0. Conferências da criação (na raiz do CDB)
-prompt == Modo de log: tem de ser ARCHIVELOG
-select log_mode from v$database;
+prompt == Modo de log: tem de ser ARCHIVELOG (FORCE_LOGGING vem YES pelo padrão da imagem)
+select log_mode, force_logging from v$database;
+
+-- O createDB.sh da imagem liga o archive log, mas não define onde os archives
+-- ficam. O destino tem de estar dentro de /opt/oracle/oradata (o volume); se
+-- estiver fora, os archives somem quando o contêiner for recriado e enchem o
+-- disco da VM. Na primeira subida (2026-12), conferir e ajustar antes de seguir.
+prompt == Destino dos archives: tem de ficar dentro de /opt/oracle/oradata
+column dest_name   format a20
+column destination format a60
+column name        format a30
+column value       format a60
+select dest_name, destination from v$archive_dest where status = 'VALID';
+select name, value from v$parameter
+ where name in ('db_recovery_file_dest', 'db_recovery_file_dest_size');
 
 alter session set container = FREEPDB1;
 

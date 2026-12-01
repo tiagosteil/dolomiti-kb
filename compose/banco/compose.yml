@@ -11,7 +11,10 @@ services:
     env_file: .env                       # ORACLE_PWD (senha do SYS); não versionado
     environment:
       TZ: America/Sao_Paulo              # o contêiner vem em UTC (lição de 2026-11-05)
-      ENABLE_ARCHIVELOG: "true"          # sem archive log não há recuperação até um ponto no tempo
+      # Sem archive log não há recuperação até um ponto no tempo. Já é o padrão da
+      # imagem 23.26.3.0; fica explícito para não depender dele. Só vale na criação
+      # do banco (volume vazio) e não define o destino: ver pos-instalacao.sql.
+      ENABLE_ARCHIVELOG: "true"
     ports:
       # Só no IP privado da VM, nunca em todas as interfaces: o Docker passa por
       # fora do iptables (lição de 2026-09-30). O NSG libera a 1521 só para a VM
