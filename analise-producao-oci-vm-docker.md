@@ -307,7 +307,7 @@ Escolhas (2026-11-10):
 | 5 | Nas security lists da `vcn-dev` (a padrão, da subnet pública, e a da privada), apagar as regras de entrada de portas, como a 22. Ficam só ICMP e a saída | ✅ 2026-12-01: nas duas listas, a entrada só tem ICMP, e a saída é *All protocols* para `0.0.0.0/0` |
 | 6 | Antes, conferir que a conta não tem outras instâncias nem volumes que somem à franquia grátis, porque a conta existe desde 2019 ([ADR 0012](decisoes/0012-conta-oci-existente-do-tiago.md)). VM `vm-dev`: A1.Flex com 2 OCPU e 12 GB, Ubuntu 24.04, subnet pública com IPv4 público, NSG `nsg-vm-dev`, chave SSH ed25519 e boot de 50 GB | ✅ 2026-12-01. Antes, a franquia foi conferida: nenhuma instância nem volume na conta. Imagem `Canonical-Ubuntu-24.04-aarch64-2026.11.05-0`; *Authorization header* (metadados só com cabeçalho) ligado. A chave do Tiago (`~/.ssh/dolomiti`, ed25519) foi criada em 2026-11-24 |
 | 7 | Testar `ssh ubuntu@<IP público>` | ✅ 2026-12-01, pelo Termius e com a chave `~/.ssh/dolomiti`. A VM responde `aarch64`, Ubuntu 24.04.5 LTS, 2 CPUs, 11 GiB de memória, 48 GB no `/` e fuso UTC |
-| 8 | Instalar o Docker e baixar as imagens do Oracle Free e do ORDS para ARM, o que confirma se as imagens `arm64` existem | Pendente |
+| 8 | Instalar o Docker e baixar as imagens do Oracle Free e do ORDS para ARM, o que confirma se as imagens `arm64` existem | ⏸️ 2026-12-01: sistema atualizado com `full-upgrade` e reiniciado. Docker Engine 29.10.1 (`arm64`) e Compose v5.8.1 instalados pelo repositório oficial; `hello-world` OK. Falta o pull das imagens |
 
 Os passos são feitos um por vez, conferindo o resultado antes do próximo.
 
