@@ -46,6 +46,7 @@ ADRs em [decisoes/](decisoes/): o porquê de cada escolha, o que foi recusado e 
 | [0010](decisoes/0010-tf-sem-a-role-dba.md) | O TF nasce sem a role `DBA`; privilégios só diretos e conforme a necessidade | Aceita 2026-11-10 (Tiago) |
 | [0011](decisoes/0011-nsg-por-vm-e-security-list-fechada.md) | Um NSG por VM; as security lists não abrem nenhuma porta | Aceita 2026-11-10 (Tiago) |
 | [0012](decisoes/0012-conta-oci-existente-do-tiago.md) | A conta OCI que o Tiago já tinha passa a ser a conta da Dolomiti | Proposta 2026-11-27 (Tiago; falta o Chico) |
+| [0013](decisoes/0013-apex-26-2.md) | APEX 26.2, a versão mais recente, sem o patch do suporte | Aceita 2026-12-01 (Tiago) |
 
 ## Runbooks e lições
 - [runbooks/](runbooks/) — procedimentos repetíveis:

@@ -35,7 +35,7 @@ O próprio banco confirmou: no modo schema, o Data Pump leva só `RLS_CONTEXT`, 
 
 | Item | Na produção | No destino |
 |---|---|---|
-| Aplicação APEX | App 130 "Sistema de Gestão", 293 páginas, workspace `PROD`. Os outros apps são exemplos ou internos do APEX | Exportar do 20.1 e importar no 26.1 com o mesmo ID |
+| Aplicação APEX | App 130 "Sistema de Gestão", 293 páginas, workspace `PROD`. Os outros apps são exemplos ou internos do APEX | Exportar do 20.1 e importar no 26.2 com o mesmo ID ([ADR 0013](decisoes/0013-apex-26-2.md)) |
 | Contexto | `CTX`, via `TF.TF_PCK_CONTEXTO`, `ACCESSED GLOBALLY` | Recriar (§4) |
 | Roles | `DBA`, `CONNECT` e `RESOURCE` | Não replicar o `DBA` (§3) |
 | Privilégios de sistema | `CREATE SESSION`, `CREATE VIEW`, `CREATE SYNONYM`, `UNLIMITED TABLESPACE` | Privilégios diretos (§4) |
@@ -100,7 +100,7 @@ Rodar no destino com SQLcl, conectado como SYS, depois do [`pos-instalacao.sql`]
 ```sql
 define ip_app      = 10.0.1.10     -- IP privado da VM de aplicação
 define porta_jri   = 8090          -- exemplo: conferir no Tomcat do JRI
-define apex_schema = APEX_260100   -- conferir: select schema from dba_registry where comp_id = 'APEX'
+define apex_schema = APEX_260200   -- conferir: select schema from dba_registry where comp_id = 'APEX'
 
 -- 1. No CDB$ROOT: anotar o valor atual e parar os jobs até a virada
 show parameter job_queue_processes
@@ -160,7 +160,7 @@ As ACLs vêm em seguida, no mesmo script (§5).
 
 | ACL hoje | Hosts | Quem usa | No destino |
 |---|---|---|---|
-| `power_users` | `*` | APEX 19.1 e 20.1 | `*` para o schema do APEX 26.1, até mapear os destinos reais |
+| `power_users` | `*` | APEX 19.1 e 20.1 | `*` para o schema do APEX 26.2, até mapear os destinos reais |
 | `smtp_permissions` | `127.0.0.1` e `smtp.dolomiti.inf.br` | TF | Não recriar: e-mail fica para depois (§3) |
 | `JasperReportsIntegration-tf` | `127.0.0.1`, `localhost` e `dolomiti.inf.br`, portas 80 a 10000 | TF, APEXREP e APEX | IP privado da VM de aplicação, só na porta do JRI, para TF e APEX |
 | `http_permissions` | `viacep.com.br`, porta 80 | TF | Igual |
@@ -425,6 +425,7 @@ Consultadas de 2026-11-05 a 2026-11-10.
 
 ## Changelog
 
+- **2026-12-01:** o APEX de destino passou do 26.1 para o 26.2 ([ADR 0013](decisoes/0013-apex-26-2.md)). O schema do APEX passa a ser `APEX_260200`.
 - **2026-11-24:** o script de pré-import roda depois do `pos-instalacao.sql` do compose, que põe teto nos datafiles da imagem ([lição](licoes/2026-11-24-free-pdb-nao-abre-acima-de-12-gb.md)).
 - **2026-11-10 (5):** Tiago decidiu: o TF nasce sem `DBA`, com acessos liberados conforme a necessidade ([ADR 0010](decisoes/0010-tf-sem-a-role-dba.md)).
 - **2026-11-10 (4):** decisões passadas para os ADRs: [ADR 0005](decisoes/0005-importar-so-o-owner-tf.md) a [ADR 0009](decisoes/0009-jri-le-pelo-apexrep-vazio-e-so-de-leitura.md).

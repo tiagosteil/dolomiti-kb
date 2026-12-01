@@ -131,7 +131,7 @@ Confirmado pelo levantamento na produção: **Oracle Database 11g Express Editio
 | RAM | 1 GB | 2 GB |
 | CPU | 1 | 2 |
 | Suporte | Fórum | Fórum |
-| APEX | 20.1 | 26.1 |
+| APEX | 20.1 | 26.2 ([ADR 0013](decisoes/0013-apex-26-2.md)) |
 | Charset | AL32UTF8 | AL32UTF8 (padrão; conferir na criação) |
 
 ### Dados reais da produção
@@ -559,6 +559,7 @@ Consultadas de 2026-11-03 a 2026-11-05.
 
 ## Changelog
 
+- **2026-12-01 (2):** o APEX de destino passou do 26.1 para o 26.2, a versão mais recente ([ADR 0013](decisoes/0013-apex-26-2.md)).
 - **2026-12-01:** orçamento `orcamento-mensal` criado (R$ 400/mês, alertas em R$ 10, 75% e previsão de 100%), o que fecha o passo 3 da montagem. NSG `nsg-vm-dev` criado com a regra 22 do escritório (passo 4). As security lists da `vcn-dev` ficaram só com ICMP na entrada (passo 5). O passo 6 ganhou uma conferência da franquia antes de criar a VM. VM `vm-dev` criada e *Running* (passo 6), sem *out of host capacity*, e SSH testado (passo 7). Docker instalado, e as imagens do Oracle Free e do ORDS existem para `arm64` (passo 8). A montagem da VM de dev está concluída.
 - **2026-11-28:** upgrade da conta para Pay As You Go aprovado (*individual account*), com o cartão virtual da empresa. A lição do cartão foi ajustada.
 - **2026-11-27:** upgrade da conta pedido (passo 3), com o cartão virtual da empresa; *upgrade in progress* até o e-mail da Oracle. A conta da Dolomiti é a que o Tiago já tinha, com os dados de cobrança dele ([ADR 0012](decisoes/0012-conta-oci-existente-do-tiago.md), proposta).
