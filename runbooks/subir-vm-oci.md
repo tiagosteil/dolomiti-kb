@@ -168,6 +168,45 @@ df -h / | tail -1
 - O registro não pede login.
 - **Produção:** a imagem do banco só é necessária na VM banco, e a do ORDS só na VM de aplicação.
 
+### 9. Primeira subida do banco
+
+O resumo e o porquê de cada item ficam no [compose/README.md](../compose/README.md#primeira-subida). Aqui está o passo a passo executado na `vm-dev` em 2026-12-01. **Produção:** na VM banco.
+
+1. **Pastas:**
+   ```bash
+   sudo mkdir -p /opt/oracle/oradata /opt/dolomiti/compose/banco
+   sudo chown 54321:54321 /opt/oracle/oradata && sudo chmod 750 /opt/oracle/oradata
+   sudo chown -R ubuntu:ubuntu /opt/dolomiti
+   ```
+   **Produção:** antes disso, montar o block volume em `/opt/oracle/oradata`.
+2. **Arquivos:** copiar `compose.yml`, `pos-instalacao.sql` e `.env.example` de `compose/banco/` para `/opt/dolomiti/compose/banco` pelo SFTP do Termius. O `.env.example` é oculto, então é preciso ativar os arquivos ocultos no painel local. Conferir o `sha256sum` na VM contra o `shasum -a 256` da KB no Mac.
+3. **`.env`**, com a senha gerada na própria VM. Ela nunca passa pelo chat:
+   ```bash
+   cd /opt/dolomiti/compose/banco && umask 077
+   SENHA="Dv$(tr -dc 'A-Za-z0-9' </dev/urandom | head -c 20)9"
+   cat > .env <<EOF
+   ORACLE_PWD=${SENHA}
+   IP_PRIVADO=<IP privado desta VM>
+   IP_APLICACAO=<IP privado da VM de aplicação>
+   EOF
+   unset SENHA; chmod 600 .env
+   docker compose config --quiet && echo "compose OK"
+   ```
+   No dev, os dois IPs são o privado da própria VM. Copiar a senha para o gerenciador de senhas com `grep ^ORACLE_PWD .env`.
+4. **Subir:** `docker compose up -d` e `docker logs -f dolomiti-banco`, até `DATABASE IS READY TO USE!`.
+   - Na A1, levou ~7 min até o *healthy*.
+   - O log tem de mostrar a criação do zero, de 7% a 100%, e três `Database altered`: archive log, *force logging* e abertura.
+   - Os horários do alert log têm de sair em `-03:00`.
+5. **Pós-instalação**, uma vez só:
+   ```bash
+   docker exec -i dolomiti-banco sqlplus -s / as sysdba < pos-instalacao.sql; echo "saida: $?"
+   ```
+   Conferir: `ARCHIVELOG` e `FORCE_LOGGING` `YES`; destino `USE_DB_RECOVERY_FILE_DEST`, com a FRA em `/opt/oracle/oradata/fra` e pelo menos 1 arquivo; hora de Brasília; `AL32UTF8`; só SYSTEM e SYSAUX sem teto; `saida: 0`. Se a saída não for 0, não rodar de novo: o script cria tablespaces.
+
+Na `vm-dev`, ficaram 3,9 GB em `oradata` e 2,6 GiB de memória usados. Na primeira execução, a FRA foi criada à mão, porque o script ainda só mostrava o destino ([lição](../licoes/2026-12-01-archive-log-do-free-fica-dentro-do-conteiner.md)).
+
+Próximo trecho, a escrever na execução: instalar o APEX e subir o ORDS (itens 5 a 8 do [compose/README.md](../compose/README.md#primeira-subida)).
+
 ## Verificação
 
 | O quê | Esperado |
