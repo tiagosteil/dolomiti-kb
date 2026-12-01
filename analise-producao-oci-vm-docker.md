@@ -506,6 +506,7 @@ Antes da virada:
 - [ ] Trocar o hash de senha na homologação e preparar as senhas temporárias, com `SENHA_EXPIRADA` ligado.
 - [ ] Fazer o teste de carga nas VMs de produção.
 - [ ] Configurar backup de volume das VMs, RMAN e Data Pump, e fazer o teste de restore.
+- [ ] Definir a FRA da produção: o teto, se fica no mesmo block volume dos datafiles e a rotina que copia os archives para o Object Storage e os apaga. Sem essa rotina, a FRA enche, e o banco para com `ORA-00257` ([lição](licoes/2026-12-01-archive-log-do-free-fica-dentro-do-conteiner.md)).
 - [ ] Fazer o ensaio da saída para o APEX Service.
 
 OCI:

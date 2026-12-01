@@ -1,6 +1,6 @@
 # Runbook — subir uma VM Ubuntu com Docker na OCI
 
-- **Quando usar:** criar uma VM da Dolomiti na OCI, da rede até as imagens do compose baixadas. A `vm-dev` foi a primeira vez. As VMs da produção (aplicação e banco, [ADR 0001](../decisoes/0001-producao-em-oracle-free-em-duas-vms.md)) repetem o procedimento com as diferenças marcadas como **Produção**. A primeira subida do compose fica no [compose/README.md](../compose/README.md#primeira-subida).
+- **Quando usar:** criar uma VM da Dolomiti na OCI, da rede até o banco no ar. A `vm-dev` foi a primeira vez. As VMs da produção (aplicação e banco, [ADR 0001](../decisoes/0001-producao-em-oracle-free-em-duas-vms.md)) repetem o procedimento com as diferenças marcadas como **Produção**. A seção 9 cobre a primeira subida do banco; o APEX e o ORDS entram na próxima execução.
 - **Tempo estimado:** na `vm-dev`, a rede, a VM, o Docker e as imagens couberam num mesmo dia (2026-12-01). O upgrade da conta, feito uma vez só, levou menos de um dia para ser aprovado.
 - **Pré-requisitos:**
   - conta Pay As You Go com orçamento (seção 0);
@@ -192,4 +192,5 @@ df -h / | tail -1
 
 ## Histórico de ajustes
 
+- 2026-12-01 (2): entrou a seção 9, primeira subida do banco, executada na `vm-dev`. A FRA foi criada à mão e depois levada para o `pos-instalacao.sql`.
 - 2026-12-01: runbook criado a partir da montagem da `vm-dev` ([análise, §6](../analise-producao-oci-vm-docker.md#montagem-da-vm-de-desenvolvimento-andamento)). Entraram as descobertas desta execução: a conferência da franquia pelo Resource Explorer, o ▸ para ajustar OCPU e memória, a imagem cujo build não mostra a arquitetura, a chave apagada da área de transferência pelos prints, a descrição do orçamento sem acento e a confirmação das imagens `arm64`. A seção 6 vem da ExpertBase e ainda não foi executada na Dolomiti.

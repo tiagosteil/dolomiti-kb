@@ -16,18 +16,27 @@ set linesize 200
 prompt == Modo de log: tem de ser ARCHIVELOG (FORCE_LOGGING vem YES pelo padrão da imagem)
 select log_mode, force_logging from v$database;
 
--- O createDB.sh da imagem liga o archive log, mas não define onde os archives
--- ficam. O destino tem de estar dentro de /opt/oracle/oradata (o volume); se
--- estiver fora, os archives somem quando o contêiner for recriado e enchem o
--- disco da VM. Na primeira subida (2026-12), conferir e ajustar antes de seguir.
-prompt == Destino dos archives: tem de ficar dentro de /opt/oracle/oradata
+-- 0b. Archives na área de recuperação (FRA), dentro do volume.
+--     O createDB.sh da imagem liga o archive log, mas não define o destino: sem
+--     isto, os archives vão para $ORACLE_HOME/dbs, dentro do contêiner, e somem
+--     quando ele é recriado (lição de 2026-12-01). Teto: 10G no dev; na produção,
+--     definir junto com o backup. Sem backup que apague os archives, a FRA enche
+--     e o banco para com ORA-00257.
+define tam_fra = 10G
+host mkdir -p /opt/oracle/oradata/fra
+alter system set db_recovery_file_dest_size = &tam_fra scope = both;
+alter system set db_recovery_file_dest = '/opt/oracle/oradata/fra' scope = both;
+alter system set log_archive_dest_1 = 'LOCATION=USE_DB_RECOVERY_FILE_DEST' scope = both;
+alter system archive log current;
+
+prompt == Destino dos archives: tem de ser USE_DB_RECOVERY_FILE_DEST, com a FRA em /opt/oracle/oradata/fra
 column dest_name   format a20
 column destination format a60
 column name        format a30
-column value       format a60
 select dest_name, destination from v$archive_dest where status = 'VALID';
-select name, value from v$parameter
- where name in ('db_recovery_file_dest', 'db_recovery_file_dest_size');
+select name, round(space_limit / 1048576) limite_mb, round(space_used / 1048576) usado_mb,
+       number_of_files arquivos
+  from v$recovery_file_dest;
 
 alter session set container = FREEPDB1;
 
