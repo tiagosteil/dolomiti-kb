@@ -306,7 +306,7 @@ Escolhas (2026-11-10):
 | 4 | NSG `nsg-vm-dev` na `vcn-dev`, com uma regra de entrada TCP 22 por lugar (casa e escritório), cada uma com o IP `/32` | ✅ 2026-12-01, com a regra do escritório. O IP do escritório é de uma rede compartilhada com outras empresas, então a proteção real é a chave SSH. A regra de casa entra na primeira vez que o Tiago acessar de lá (conferir com `curl -4 ifconfig.me`) |
 | 5 | Nas security lists da `vcn-dev` (a padrão, da subnet pública, e a da privada), apagar as regras de entrada de portas, como a 22. Ficam só ICMP e a saída | ✅ 2026-12-01: nas duas listas, a entrada só tem ICMP, e a saída é *All protocols* para `0.0.0.0/0` |
 | 6 | Antes, conferir que a conta não tem outras instâncias nem volumes que somem à franquia grátis, porque a conta existe desde 2019 ([ADR 0012](decisoes/0012-conta-oci-existente-do-tiago.md)). VM `vm-dev`: A1.Flex com 2 OCPU e 12 GB, Ubuntu 24.04, subnet pública com IPv4 público, NSG `nsg-vm-dev`, chave SSH ed25519 e boot de 50 GB | ✅ 2026-12-01. Antes, a franquia foi conferida: nenhuma instância nem volume na conta. Imagem `Canonical-Ubuntu-24.04-aarch64-2026.11.05-0`; *Authorization header* (metadados só com cabeçalho) ligado. A chave do Tiago (`~/.ssh/dolomiti`, ed25519) foi criada em 2026-11-24 |
-| 7 | Testar `ssh ubuntu@<IP público>` | Pendente |
+| 7 | Testar `ssh ubuntu@<IP público>` | ✅ 2026-12-01, pelo Termius e com a chave `~/.ssh/dolomiti`. A VM responde `aarch64`, Ubuntu 24.04.5 LTS, 2 CPUs, 11 GiB de memória, 48 GB no `/` e fuso UTC |
 | 8 | Instalar o Docker e baixar as imagens do Oracle Free e do ORDS para ARM, o que confirma se as imagens `arm64` existem | Pendente |
 
 Os passos são feitos um por vez, conferindo o resultado antes do próximo.
@@ -558,7 +558,7 @@ Consultadas de 2026-11-03 a 2026-11-05.
 
 ## Changelog
 
-- **2026-12-01:** orçamento `orcamento-mensal` criado (R$ 400/mês, alertas em R$ 10, 75% e previsão de 100%), o que fecha o passo 3 da montagem. NSG `nsg-vm-dev` criado com a regra 22 do escritório (passo 4). As security lists da `vcn-dev` ficaram só com ICMP na entrada (passo 5). O passo 6 ganhou uma conferência da franquia antes de criar a VM. VM `vm-dev` criada e *Running* (passo 6), sem *out of host capacity*.
+- **2026-12-01:** orçamento `orcamento-mensal` criado (R$ 400/mês, alertas em R$ 10, 75% e previsão de 100%), o que fecha o passo 3 da montagem. NSG `nsg-vm-dev` criado com a regra 22 do escritório (passo 4). As security lists da `vcn-dev` ficaram só com ICMP na entrada (passo 5). O passo 6 ganhou uma conferência da franquia antes de criar a VM. VM `vm-dev` criada e *Running* (passo 6), sem *out of host capacity*, e SSH testado (passo 7).
 - **2026-11-28:** upgrade da conta para Pay As You Go aprovado (*individual account*), com o cartão virtual da empresa. A lição do cartão foi ajustada.
 - **2026-11-27:** upgrade da conta pedido (passo 3), com o cartão virtual da empresa; *upgrade in progress* até o e-mail da Oracle. A conta da Dolomiti é a que o Tiago já tinha, com os dados de cobrança dele ([ADR 0012](decisoes/0012-conta-oci-existente-do-tiago.md), proposta).
 - **2026-11-24 (2):** compose do dev e da produção em [compose/](compose/README.md); tetos de datafile no `pos-instalacao.sql` ([lição](licoes/2026-11-24-free-pdb-nao-abre-acima-de-12-gb.md)).
