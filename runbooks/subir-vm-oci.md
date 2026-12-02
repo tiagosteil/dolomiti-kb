@@ -1,6 +1,6 @@
 # Runbook — subir uma VM Ubuntu com Docker na OCI
 
-- **Quando usar:** criar uma VM da Dolomiti na OCI, da rede até o banco no ar. A `vm-dev` foi a primeira vez. As VMs da produção (aplicação e banco, [ADR 0001](../decisoes/0001-producao-em-oracle-free-em-duas-vms.md)) repetem o procedimento com as diferenças marcadas como **Produção**. A seção 9 cobre a primeira subida do banco; o APEX e o ORDS entram na próxima execução.
+- **Quando usar:** criar uma VM da Dolomiti na OCI, da rede até o banco no ar. A `vm-dev` foi a primeira vez. As VMs da produção (aplicação e banco, [ADR 0001](../decisoes/0001-producao-em-oracle-free-em-duas-vms.md)) repetem o procedimento com as diferenças marcadas como **Produção**. A seção 9 cobre a primeira subida do banco, e a seção 10, o APEX e o ORDS, ainda em execução.
 - **Tempo estimado:** na `vm-dev`, a rede, a VM, o Docker e as imagens couberam num mesmo dia (2026-12-01). O upgrade da conta, feito uma vez só, levou menos de um dia para ser aprovado.
 - **Pré-requisitos:**
   - conta Pay As You Go com orçamento (seção 0);
@@ -207,7 +207,38 @@ O resumo e o porquê de cada item ficam no [compose/README.md](../compose/README
 
 Na `vm-dev`, ficaram 3,9 GB em `oradata` e 2,6 GiB de memória usados. Na primeira execução, a FRA foi criada à mão, porque o script ainda só mostrava o destino ([lição](../licoes/2026-12-01-archive-log-do-free-fica-dentro-do-conteiner.md)).
 
-Próximo trecho, a escrever na execução: instalar o APEX e subir o ORDS (itens 5 a 8 do [compose/README.md](../compose/README.md#primeira-subida)).
+### 10. APEX e ORDS (em execução)
+
+O resumo fica nos itens 5 a 8 do [compose/README.md](../compose/README.md#primeira-subida), e a versão, no [ADR 0013](../decisoes/0013-apex-26-2.md). Aqui está o passo a passo executado na `vm-dev` em 2026-12-01.
+
+**Produção:**
+- o zip e a instalação do APEX ficam na VM banco;
+- o ORDS e a pasta `images/` ficam na VM de aplicação.
+
+1. **Zip do APEX:**
+   ```bash
+   mkdir -p /opt/dolomiti/apex && cd /opt/dolomiti/apex
+   curl -fL -o apex_26.2.zip https://download.oracle.com/otn_software/apex/apex_26.2.zip
+   ls -l apex_26.2.zip; md5sum apex_26.2.zip; sha256sum apex_26.2.zip
+   ```
+   - Conferir o tamanho e os hashes contra o changelog do [compose/README.md](../compose/README.md#changelog).
+   - Conferir o SHA256 também contra a [página de downloads do APEX](https://www.oracle.com/br/tools/downloads/apex-downloads.html), aberta no navegador. A página recusa leitura automática.
+   - Na A1, o download levou 3 s.
+2. **Memória do banco**, só leitura:
+   ```bash
+   docker exec -i dolomiti-banco sqlplus -s / as sysdba <<'EOF'
+   column name format a25
+   column display_value format a15
+   select name, display_value from v$parameter
+    where name in ('sga_target','sga_max_size','pga_aggregate_target',
+                   'pga_aggregate_limit','memory_target','workarea_size_policy')
+    order by name;
+   EOF
+   ```
+   - O APEX 26.2 pede `sga_target` de pelo menos 1200M, `pga_aggregate_target` de pelo menos 300M e `workarea_size_policy` `AUTO`.
+   - A imagem `23.26.3.0` já vem com 1536M, 512M e `AUTO`, o que soma os 2 GB do Free.
+
+Próximo trecho, a escrever na execução: subir o ORDS, instalar o APEX e configurar o ORDS.
 
 ## Verificação
 
@@ -233,6 +264,7 @@ Próximo trecho, a escrever na execução: instalar o APEX e subir o ORDS (itens
 
 ## Histórico de ajustes
 
+- 2026-12-01 (4): entrou a seção 10, APEX e ORDS, com o zip do APEX 26.2 e a conferência de memória.
 - 2026-12-01 (3): o caminho do NSG na console nova ficou mais claro, porque a lista fica dentro da aba *Security* da VCN. Entraram a regra de um segundo lugar (a casa do Tiago) e a orientação de editar a regra quando o IP mudar.
 - 2026-12-01 (2): entrou a seção 9, primeira subida do banco, executada na `vm-dev`. A FRA foi criada à mão e depois levada para o `pos-instalacao.sql`.
 - 2026-12-01: runbook criado a partir da montagem da `vm-dev` ([análise, §6](../analise-producao-oci-vm-docker.md#montagem-da-vm-de-desenvolvimento-andamento)). Entraram as descobertas desta execução: a conferência da franquia pelo Resource Explorer, o ▸ para ajustar OCPU e memória, a imagem cujo build não mostra a arquitetura, a chave apagada da área de transferência pelos prints, a descrição do orçamento sem acento e a confirmação das imagens `arm64`. A seção 6 vem da ExpertBase e ainda não foi executada na Dolomiti.

@@ -21,7 +21,7 @@ A ordem resumida, para uma VM já preparada pelo [runbook subir-vm-oci](../runbo
 4. Rodar o [`pos-instalacao.sql`](banco/pos-instalacao.sql) e conferir as saídas: `ARCHIVELOG`, archives em `USE_DB_RECOVERY_FILE_DEST` com a FRA no volume, hora de Brasília, `AL32UTF8` e tetos. O script roda uma vez só: ele cria tablespaces.
 5. Subir a aplicação (`docker compose up -d` em `aplicacao/`). Na primeira vez, a imagem instala o ORDS no banco. Desde o APEX 26.1, a Oracle recomenda instalar o ORDS antes do APEX ([ADR 0013](../decisoes/0013-apex-26-2.md)).
 6. Instalar o APEX 26.2 ([ADR 0013](../decisoes/0013-apex-26-2.md)) dentro do contêiner do banco, na `FREEPDB1`:
-   - antes, conferir os requisitos: SGA de pelo menos 1200 MB, PGA de pelo menos 300 MB e `workarea_size_policy = AUTO` no CDB;
+   - antes, conferir os requisitos: SGA de pelo menos 1200 MB, PGA de pelo menos 300 MB e `workarea_size_policy = AUTO` no CDB. A imagem `23.26.3.0` já vem com 1536M, 512M e `AUTO`;
    - rodar `apexins.sql TBS_APEX TBS_APEX TEMP /i/`, depois o `apex_rest_config.sql` (exigido na instalação nova) e o `apxchpwd.sql`, que cria o admin da instância;
    - copiar a pasta `images/` do zip para `/opt/dolomiti/apex/images`.
 7. Configurar o ORDS e reiniciar o contêiner:
@@ -47,6 +47,7 @@ A ordem resumida, para uma VM já preparada pelo [runbook subir-vm-oci](../runbo
 
 ## Changelog
 
+- **2026-12-01 (6):** `apex_26.2.zip` baixado na `vm-dev`, com tamanho e MD5 iguais aos da Oracle. O SHA256 `50e27e5451435aa79205acbcd22ee44353d36d96768634695eb01b93fa02d782` foi conferido pelo Tiago na página de downloads. A memória da imagem atende ao APEX 26.2 sem ajuste: SGA 1536M, PGA 512M, `workarea_size_policy` `AUTO` e `memory_target` 0.
 - **2026-12-01 (5):** APEX 26.2 escolhido ([ADR 0013](../decisoes/0013-apex-26-2.md)). Arquivo `apex_26.2.zip`, com 336.985.587 bytes e MD5 `b55e2bf63b741cbb6cdce4e82c808b8f`, republicado pela Oracle em 2026-10-09. A primeira subida passou a instalar o ORDS antes do APEX, como a Oracle recomenda desde o 26.1, e ganhou a conferência de memória, o `apex_rest_config.sql` e o `apxchpwd.sql`. A pendência da versão do APEX virou a da cópia do zip no Object Storage. A da FRA ganhou o plano do bucket.
 
 - **2026-12-01 (4):** o `pos-instalacao.sql` da primeira subida mostrou os archives em `$ORACLE_HOME/dbs`, dentro do contêiner. Na `vm-dev`, a FRA foi criada em `/opt/oracle/oradata/fra` com 10 GB, e o primeiro archive caiu nela. A correção virou a seção 0b do script ([lição](../licoes/2026-12-01-archive-log-do-free-fica-dentro-do-conteiner.md)). A cópia do script que está na VM é a anterior e já foi usada. As demais saídas conferiram: `ARCHIVELOG`, `FORCE_LOGGING`, hora de Brasília, `AL32UTF8` e tetos.
