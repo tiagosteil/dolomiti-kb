@@ -10,6 +10,7 @@ Documentação viva do sistema (ERP **Oracle + APEX**, multitenant). Use este í
 
 ## Módulos
 - [modulos/crm.md](modulos/crm.md) — CRM: atendimentos, itens oferecidos, canais, carteira, dashboard
+- [modulos/assinaturas.md](modulos/assinaturas.md) — Assinaturas de jornal: modelo, regra de um item por pedido, renovação manual e em lote (valor e período opcionais), pendências
 
 ## Arquitetura e análises
 - [arquitetura-migracao-oci.md](arquitetura-migracao-oci.md) — migração para OCI: ADB privado, VM de borda, VM do JRI, integrações bancárias, custos
